@@ -1,9 +1,9 @@
 # qr-filetransfer
 Transfer files over wifi (or) internet from your computer to your mobile device by scanning a QR code without leaving the terminal using node.js
 
-[![Build Status](https://travis-ci.org/svenkatreddy/qr-filetransfer.svg?branch=master)](https://travis-ci.org/svenkatreddy/qr-filetransfer)
+[![CI](https://github.com/svenkatreddy/qr-filetransfer/actions/workflows/ci.yml/badge.svg)](https://github.com/svenkatreddy/qr-filetransfer/actions/workflows/ci.yml)
 
-Assuming you have node 6 or above installed on your machine
+Assuming you have node 22 or above installed on your machine
 
 ## Install
 
