@@ -56,6 +56,30 @@ qr-filetransfer /path/to/directory /path/to/file.txt /path/to/Anotherfile.txt
 ```
 
 
+## Receive files from your phone
+
+Add `--receive` and the same QR code also lets your phone send files back.
+Open the link, pick files, and they land in the folder you ran the command
+from. Use `--receive-dir` to save them somewhere else.
+
+```
+qr-filetransfer --receive
+qr-filetransfer /path/to/file.txt --receive --receive-dir=/path/to/inbox
+```
+
+In receive-only mode (no file argument) the QR code opens the upload page
+directly. Uploads are capped at 10 files, 500 MB each, and an upload never
+overwrites a file that is already there.
+
+## Expiring links
+
+Add `--expires` with a number of minutes and the link stops working after
+that, for both downloads and uploads.
+
+```
+qr-filetransfer /path/to/file.txt --expires=10
+```
+
 Instead of installing, you can also use `npx`
 
 ```
