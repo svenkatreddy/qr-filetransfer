@@ -1,8 +1,8 @@
 {
   "name": "qr-filetransfer",
-  "version": "2.0.2",
+  "version": "3.0.0",
   "description": "Transfer files over wifi or internet from your computer to your mobile device by scanning a QR code without leaving the terminal.",
-  "main": "lib/index.js",
+  "main": "lib/server.js",
   "scripts": {
     "start": "./lib/index.js",
     "test": "NODE_ENV=test mocha test/**/*-test.js"
@@ -46,7 +46,7 @@
     "ultimate-chai": "^4.1.1"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "files": [
     "lib"

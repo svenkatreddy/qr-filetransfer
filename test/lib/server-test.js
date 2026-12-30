@@ -17,6 +17,27 @@ function get(port, requestPath) {
   });
 }
 
+// Read the real entry names out of the zip central directory, so the
+// tests check exact names instead of searching the raw bytes.
+function zipEntryNames(body) {
+  let eocd = -1;
+  for (let i = body.length - 22; i >= 0; i -= 1) {
+    if (body.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd === -1) throw new Error('no zip end of central directory');
+  const count = body.readUInt16LE(eocd + 10);
+  let offset = body.readUInt32LE(eocd + 16);
+  const names = [];
+  for (let n = 0; n < count; n += 1) {
+    const nameLength = body.readUInt16LE(offset + 28);
+    const extraLength = body.readUInt16LE(offset + 30);
+    const commentLength = body.readUInt16LE(offset + 32);
+    names.push(body.subarray(offset + 46, offset + 46 + nameLength).toString());
+    offset += 46 + nameLength + extraLength + commentLength;
+  }
+  return names;
+}
+
 describe('lib/server.js', () => {
   let tmpDir;
   let fileA;
@@ -57,10 +78,8 @@ describe('lib/server.js', () => {
     const { res, body } = await get(port, '/');
     expect(res.statusCode).to.equal(200);
     expect(res.headers['content-type']).to.include('application/zip');
-    // Zip local file header magic, and both entry names are in the archive.
     expect(body.subarray(0, 2).toString()).to.equal('PK');
-    expect(body.includes('hello.txt')).to.equal(true);
-    expect(body.includes('world.txt')).to.equal(true);
+    expect(zipEntryNames(body)).to.deep.equal(['hello.txt', 'world.txt']);
   });
 
   it('serves a directory as a zip at /', async () => {
@@ -68,6 +87,38 @@ describe('lib/server.js', () => {
     const { res, body } = await get(port, '/');
     expect(res.statusCode).to.equal(200);
     expect(body.subarray(0, 2).toString()).to.equal('PK');
-    expect(body.includes('hello.txt')).to.equal(true);
+    const root = path.basename(tmpDir);
+    expect(zipEntryNames(body)).to.deep.equal([
+      `${root}/`,
+      `${root}/hello.txt`,
+      `${root}/world.txt`,
+    ]);
+  });
+
+  it('keeps same-name files from different folders apart in the zip', async () => {
+    const dirA = path.join(tmpDir, 'a');
+    const dirB = path.join(tmpDir, 'b');
+    fs.mkdirSync(dirA);
+    fs.mkdirSync(dirB);
+    const one = path.join(dirA, 'same.txt');
+    const two = path.join(dirB, 'same.txt');
+    fs.writeFileSync(one, 'one');
+    fs.writeFileSync(two, 'two');
+    const port = await listen(createApp({ type: FILES, source: [one, two] }));
+    const { body } = await get(port, '/');
+    expect(zipEntryNames(body)).to.deep.equal(['same.txt', 'b/same.txt']);
+  });
+
+  it('keeps empty folders in a directory zip', async () => {
+    const dir = path.join(tmpDir, 'with-empty');
+    fs.mkdirSync(path.join(dir, 'empty-inside'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'note.txt'), 'note');
+    const port = await listen(createApp({ type: DIRECTORY, source: [dir] }));
+    const { body } = await get(port, '/');
+    expect(zipEntryNames(body)).to.deep.equal([
+      'with-empty/',
+      'with-empty/empty-inside/',
+      'with-empty/note.txt',
+    ]);
   });
 });
