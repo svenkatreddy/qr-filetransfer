@@ -1,8 +1,8 @@
 {
   "name": "qr-filetransfer",
-  "version": "2.0.2",
+  "version": "3.0.0",
   "description": "Transfer files over wifi or internet from your computer to your mobile device by scanning a QR code without leaving the terminal.",
-  "main": "index.js",
+  "main": "lib/server.js",
   "scripts": {
     "start": "./lib/index.js",
     "test": "NODE_ENV=test mocha test/**/*-test.js"
@@ -32,19 +32,27 @@
   },
   "homepage": "https://github.com/svenkatreddy/qr-filetransfer#readme",
   "dependencies": {
-    "debug": "^3.1.0",
-    "express": "^4.16.3",
-    "express-easy-zip": "^1.1.4",
-    "localtunnel": "^2.0.1",
-    "minimist": "^1.2.0",
-    "network": "^0.4.1",
-    "path": "^0.12.7",
+    "debug": "^4.4.3",
+    "express": "^5.3.0",
+    "localtunnel": "^2.0.2",
+    "minimist": "^1.2.8",
+    "network": "^0.7.0",
     "qrcode-terminal": "^0.12.0",
-    "util-promisify": "^2.1.0"
+    "yazl": "^3.3.1"
   },
   "devDependencies": {
-    "mocha": "^5.0.5",
-    "sinon": "^4.4.9",
+    "mocha": "^12.0.3",
+    "sinon": "^22.1.0",
     "ultimate-chai": "^4.1.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "lib"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
